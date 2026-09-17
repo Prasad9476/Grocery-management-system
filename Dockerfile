@@ -16,10 +16,16 @@ ENV NODE_ENV=production
 
 WORKDIR /app
 
-# Server runtime (better-sqlite3 ships prebuilt binaries for node:20-slim)
+# Server runtime. better-sqlite3 needs python3/make/g++ to build when no
+# prebuilt binary matches, so install the toolchain before npm ci.
 COPY server/package.json server/package-lock.json ./server/
 WORKDIR /app/server
-RUN npm ci --omit=dev
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 make g++ \
+    && rm -rf /var/lib/apt/lists/* \
+    && npm ci --omit=dev \
+    && apt-get purge -y --auto-remove python3 make g++ \
+    && rm -rf /root/.npm
 
 COPY server/src ./src
 COPY server/migrations ./migrations
