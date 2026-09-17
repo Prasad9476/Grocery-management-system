@@ -1,0 +1,23 @@
+services:
+  grocery-management:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: grocery-management:local
+    container_name: grocery-management
+    ports:
+      - "5000:5000"
+    environment:
+      NODE_ENV: production
+      DB_PATH: /var/lib/grocery/database.db
+      CLIENT_DIST_DIR: /app/client/dist
+      JWT_SECRET: local-dev-secret-change-me
+      ADMIN_EMAIL: admin@grocery.com
+      ADMIN_PASSWORD: Admin@123
+      CLIENT_URL: http://localhost:5000
+    volumes:
+      - grocery-data:/var/lib/grocery
+    restart: unless-stopped
+
+volumes:
+  grocery-data:

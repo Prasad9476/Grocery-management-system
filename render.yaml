@@ -1,0 +1,40 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Deploy the backend + built frontend as a single long-running web service.
+# A persistent disk holds the SQLite database (paid plan required for disks).
+#
+# Usage:
+#   1. Push this repository to GitHub.
+#   2. In Render dashboard: "New +" → "Blueprint" → select the repo.
+#   3. When prompted, set ADMIN_EMAIL, ADMIN_PASSWORD, CLIENT_URL, and
+#      provide a strong JWT_SECRET (or accept the generated value).
+
+services:
+  - type: web
+    name: grocery-management
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/lib/grocery/database.db
+      - key: CLIENT_DIST_DIR
+        value: /app/client/dist
+      - key: JWT_SECRET
+        generateValue: true
+        sync: false
+      - key: ADMIN_EMAIL
+        value: admin@grocery.com
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: ENABLE_EXPIRY_JOB
+        value: "true"
+    disk:
+      name: grocery-data
+      mountPath: /var/lib/grocery
+      sizeGB: 1

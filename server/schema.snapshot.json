@@ -1,0 +1,2188 @@
+{
+  "tables": {
+    "categories": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_categories_name",
+          "sql": "CREATE UNIQUE INDEX idx_categories_name ON categories(name)"
+        }
+      ]
+    },
+    "categories_fts": {
+      "columns": [
+        {
+          "name": "name",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "description",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "categories_fts_config": {
+      "columns": [
+        {
+          "name": "k",
+          "type": "",
+          "notnull": true,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "v",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "categories_fts_data": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "block",
+          "type": "BLOB",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "categories_fts_docsize": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "sz",
+          "type": "BLOB",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "categories_fts_idx": {
+      "columns": [
+        {
+          "name": "segid",
+          "type": "",
+          "notnull": true,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "term",
+          "type": "",
+          "notnull": true,
+          "pk": 2,
+          "dfltValue": null
+        },
+        {
+          "name": "pgno",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "expiry_check_logs": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "expired_count",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "expiring_count",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "expired_items",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "expiring_items",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "fired_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "stores",
+          "from": "store_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "SET NULL"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_expiry_check_logs_fired_at",
+          "sql": "CREATE INDEX idx_expiry_check_logs_fired_at ON expiry_check_logs(fired_at)"
+        }
+      ]
+    },
+    "permissions": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "category",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "'general'"
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_permissions_category",
+          "sql": "CREATE INDEX idx_permissions_category ON permissions(category)"
+        },
+        {
+          "name": "idx_permissions_name",
+          "sql": "CREATE UNIQUE INDEX idx_permissions_name ON permissions(name)"
+        }
+      ]
+    },
+    "products": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "barcode",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "category_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "supplier_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "price",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "cost_price",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "quantity_in_stock",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "unit",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "expiry_date",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "low_stock_threshold",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "10"
+        },
+        {
+          "name": "lead_time_days",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "7"
+        },
+        {
+          "name": "reorder_quantity",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "stores",
+          "from": "store_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "SET NULL"
+        },
+        {
+          "to": "suppliers",
+          "from": "supplier_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "categories",
+          "from": "category_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_products_barcode",
+          "sql": "CREATE INDEX idx_products_barcode ON products(barcode)"
+        },
+        {
+          "name": "idx_products_category_id",
+          "sql": "CREATE INDEX idx_products_category_id ON products(category_id)"
+        },
+        {
+          "name": "idx_products_expiry_date",
+          "sql": "CREATE INDEX idx_products_expiry_date ON products(expiry_date)"
+        },
+        {
+          "name": "idx_products_name",
+          "sql": "CREATE INDEX idx_products_name ON products(name)"
+        },
+        {
+          "name": "idx_products_store_id",
+          "sql": "CREATE INDEX idx_products_store_id ON products(store_id)"
+        },
+        {
+          "name": "idx_products_supplier_id",
+          "sql": "CREATE INDEX idx_products_supplier_id ON products(supplier_id)"
+        }
+      ]
+    },
+    "products_fts": {
+      "columns": [
+        {
+          "name": "name",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "barcode",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "products_fts_config": {
+      "columns": [
+        {
+          "name": "k",
+          "type": "",
+          "notnull": true,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "v",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "products_fts_data": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "block",
+          "type": "BLOB",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "products_fts_docsize": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "sz",
+          "type": "BLOB",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "products_fts_idx": {
+      "columns": [
+        {
+          "name": "segid",
+          "type": "",
+          "notnull": true,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "term",
+          "type": "",
+          "notnull": true,
+          "pk": 2,
+          "dfltValue": null
+        },
+        {
+          "name": "pgno",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "purchase_items": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "purchase_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "unit_price",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "total_price",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "products",
+          "from": "product_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "purchases",
+          "from": "purchase_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_purchase_items_product_id",
+          "sql": "CREATE INDEX idx_purchase_items_product_id ON purchase_items(product_id)"
+        },
+        {
+          "name": "idx_purchase_items_purchase_id",
+          "sql": "CREATE INDEX idx_purchase_items_purchase_id ON purchase_items(purchase_id)"
+        }
+      ]
+    },
+    "purchases": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "purchase_number",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "supplier_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_by",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "total_amount",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "purchase_date",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "'completed'"
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "stores",
+          "from": "store_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "SET NULL"
+        },
+        {
+          "to": "users",
+          "from": "created_by",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "suppliers",
+          "from": "supplier_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_purchases_date",
+          "sql": "CREATE INDEX idx_purchases_date ON purchases(purchase_date)"
+        },
+        {
+          "name": "idx_purchases_number",
+          "sql": "CREATE UNIQUE INDEX idx_purchases_number ON purchases(purchase_number)"
+        },
+        {
+          "name": "idx_purchases_store_id",
+          "sql": "CREATE INDEX idx_purchases_store_id ON purchases(store_id)"
+        },
+        {
+          "name": "idx_purchases_supplier_id",
+          "sql": "CREATE INDEX idx_purchases_supplier_id ON purchases(supplier_id)"
+        }
+      ]
+    },
+    "reconciliations": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "shift_date",
+          "type": "DATETIME",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "cashier_id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "expected_cash",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "expected_card",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "expected_upi",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "counted_cash",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "counted_card",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "counted_upi",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "variance_total",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "notes",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_by",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "stores",
+          "from": "store_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "SET NULL"
+        },
+        {
+          "to": "users",
+          "from": "created_by",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "users",
+          "from": "cashier_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "SET NULL"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_reconciliations_cashier_id",
+          "sql": "CREATE INDEX idx_reconciliations_cashier_id ON reconciliations(cashier_id)"
+        },
+        {
+          "name": "idx_reconciliations_shift_date",
+          "sql": "CREATE INDEX idx_reconciliations_shift_date ON reconciliations(shift_date)"
+        },
+        {
+          "name": "idx_reconciliations_store_id",
+          "sql": "CREATE INDEX idx_reconciliations_store_id ON reconciliations(store_id)"
+        }
+      ]
+    },
+    "refund_items": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "refund_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "sale_item_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "unit_price",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "total_price",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "products",
+          "from": "product_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "sale_items",
+          "from": "sale_item_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "refunds",
+          "from": "refund_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_refund_items_refund_id",
+          "sql": "CREATE INDEX idx_refund_items_refund_id ON refund_items(refund_id)"
+        }
+      ]
+    },
+    "refunds": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "refund_number",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "sale_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "refund_amount",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "refund_method",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "'cash'"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "processed_by",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "stores",
+          "from": "store_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "SET NULL"
+        },
+        {
+          "to": "users",
+          "from": "processed_by",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "sales",
+          "from": "sale_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_refunds_created_at",
+          "sql": "CREATE INDEX idx_refunds_created_at ON refunds(created_at)"
+        },
+        {
+          "name": "idx_refunds_idempotency_key",
+          "sql": "CREATE UNIQUE INDEX idx_refunds_idempotency_key ON refunds(idempotency_key, processed_by) WHERE idempotency_key IS NOT NULL"
+        },
+        {
+          "name": "idx_refunds_number",
+          "sql": "CREATE UNIQUE INDEX idx_refunds_number ON refunds(refund_number)"
+        },
+        {
+          "name": "idx_refunds_sale_id",
+          "sql": "CREATE INDEX idx_refunds_sale_id ON refunds(sale_id)"
+        },
+        {
+          "name": "idx_refunds_store_id",
+          "sql": "CREATE INDEX idx_refunds_store_id ON refunds(store_id)"
+        }
+      ]
+    },
+    "role_permissions": {
+      "columns": [
+        {
+          "name": "role_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "permission_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 2,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "permissions",
+          "from": "permission_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "CASCADE"
+        },
+        {
+          "to": "roles",
+          "from": "role_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "indexes": []
+    },
+    "roles": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "is_system",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_roles_name",
+          "sql": "CREATE UNIQUE INDEX idx_roles_name ON roles(name)"
+        }
+      ]
+    },
+    "sale_items": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "sale_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "unit_price",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "total_price",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "products",
+          "from": "product_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "sales",
+          "from": "sale_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_sale_items_product_id",
+          "sql": "CREATE INDEX idx_sale_items_product_id ON sale_items(product_id)"
+        },
+        {
+          "name": "idx_sale_items_sale_id",
+          "sql": "CREATE INDEX idx_sale_items_sale_id ON sale_items(sale_id)"
+        }
+      ]
+    },
+    "sales": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "invoice_number",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_by",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "subtotal",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "tax_amount",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "discount_amount",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "total_amount",
+          "type": "REAL",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "payment_method",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "payment_details",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "idempotency_key",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "sale_date",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "stores",
+          "from": "store_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "SET NULL"
+        },
+        {
+          "to": "users",
+          "from": "created_by",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_sales_created_by",
+          "sql": "CREATE INDEX idx_sales_created_by ON sales(created_by)"
+        },
+        {
+          "name": "idx_sales_date",
+          "sql": "CREATE INDEX idx_sales_date ON sales(sale_date)"
+        },
+        {
+          "name": "idx_sales_idempotency_key",
+          "sql": "CREATE UNIQUE INDEX idx_sales_idempotency_key ON sales(idempotency_key, created_by) WHERE idempotency_key IS NOT NULL"
+        },
+        {
+          "name": "idx_sales_invoice_number",
+          "sql": "CREATE UNIQUE INDEX idx_sales_invoice_number ON sales(invoice_number)"
+        },
+        {
+          "name": "idx_sales_store_id",
+          "sql": "CREATE INDEX idx_sales_store_id ON sales(store_id)"
+        }
+      ]
+    },
+    "schema_migrations": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "applied_at",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "stock_adjustments": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "quantity_change",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "previous_quantity",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "new_quantity",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "reason",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "reference_id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "reference_type",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "notes",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "adjusted_by",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "stores",
+          "from": "store_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "SET NULL"
+        },
+        {
+          "to": "users",
+          "from": "adjusted_by",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "products",
+          "from": "product_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_stock_adjustments_created_at",
+          "sql": "CREATE INDEX idx_stock_adjustments_created_at ON stock_adjustments(created_at)"
+        },
+        {
+          "name": "idx_stock_adjustments_product_id",
+          "sql": "CREATE INDEX idx_stock_adjustments_product_id ON stock_adjustments(product_id)"
+        },
+        {
+          "name": "idx_stock_adjustments_reason",
+          "sql": "CREATE INDEX idx_stock_adjustments_reason ON stock_adjustments(reason)"
+        },
+        {
+          "name": "idx_stock_adjustments_store_id",
+          "sql": "CREATE INDEX idx_stock_adjustments_store_id ON stock_adjustments(store_id)"
+        }
+      ]
+    },
+    "stores": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "address",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "phone",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "1"
+        },
+        {
+          "name": "is_default",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": "0"
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_stores_name",
+          "sql": "CREATE UNIQUE INDEX idx_stores_name ON stores(name)"
+        }
+      ]
+    },
+    "suppliers": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "contact_person",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "phone",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "address",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_suppliers_name",
+          "sql": "CREATE UNIQUE INDEX idx_suppliers_name ON suppliers(name)"
+        }
+      ]
+    },
+    "suppliers_fts": {
+      "columns": [
+        {
+          "name": "name",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "contact_person",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "phone",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "email",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "address",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "suppliers_fts_config": {
+      "columns": [
+        {
+          "name": "k",
+          "type": "",
+          "notnull": true,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "v",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "suppliers_fts_data": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "block",
+          "type": "BLOB",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "suppliers_fts_docsize": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "sz",
+          "type": "BLOB",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "suppliers_fts_idx": {
+      "columns": [
+        {
+          "name": "segid",
+          "type": "",
+          "notnull": true,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "term",
+          "type": "",
+          "notnull": true,
+          "pk": 2,
+          "dfltValue": null
+        },
+        {
+          "name": "pgno",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "transfers": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "transfer_number",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "product_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "from_store_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "to_store_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "transferred_by",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "notes",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "idempotency_key",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "users",
+          "from": "transferred_by",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "stores",
+          "from": "to_store_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "stores",
+          "from": "from_store_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "to": "products",
+          "from": "product_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_transfers_created_at",
+          "sql": "CREATE INDEX idx_transfers_created_at ON transfers(created_at)"
+        },
+        {
+          "name": "idx_transfers_from_store",
+          "sql": "CREATE INDEX idx_transfers_from_store ON transfers(from_store_id)"
+        },
+        {
+          "name": "idx_transfers_idempotency_key",
+          "sql": "CREATE UNIQUE INDEX idx_transfers_idempotency_key ON transfers(idempotency_key, transferred_by) WHERE idempotency_key IS NOT NULL"
+        },
+        {
+          "name": "idx_transfers_number",
+          "sql": "CREATE UNIQUE INDEX idx_transfers_number ON transfers(transfer_number)"
+        },
+        {
+          "name": "idx_transfers_product",
+          "sql": "CREATE INDEX idx_transfers_product ON transfers(product_id)"
+        },
+        {
+          "name": "idx_transfers_to_store",
+          "sql": "CREATE INDEX idx_transfers_to_store ON transfers(to_store_id)"
+        }
+      ]
+    },
+    "user_roles": {
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "role_id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 2,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "roles",
+          "from": "role_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "CASCADE"
+        },
+        {
+          "to": "users",
+          "from": "user_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_roles_user_id",
+          "sql": "CREATE INDEX idx_user_roles_user_id ON user_roles(user_id)"
+        }
+      ]
+    },
+    "users": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "username",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "password",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "role",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "store_id",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "to": "stores",
+          "from": "store_id",
+          "toCol": "id",
+          "onUpdate": "NO ACTION",
+          "onDelete": "SET NULL"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_users_email",
+          "sql": "CREATE UNIQUE INDEX idx_users_email ON users(email)"
+        },
+        {
+          "name": "idx_users_store_id",
+          "sql": "CREATE INDEX idx_users_store_id ON users(store_id)"
+        },
+        {
+          "name": "idx_users_username",
+          "sql": "CREATE UNIQUE INDEX idx_users_username ON users(username)"
+        }
+      ]
+    },
+    "users_fts": {
+      "columns": [
+        {
+          "name": "username",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        },
+        {
+          "name": "email",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "users_fts_config": {
+      "columns": [
+        {
+          "name": "k",
+          "type": "",
+          "notnull": true,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "v",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "users_fts_data": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "block",
+          "type": "BLOB",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "users_fts_docsize": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "sz",
+          "type": "BLOB",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    "users_fts_idx": {
+      "columns": [
+        {
+          "name": "segid",
+          "type": "",
+          "notnull": true,
+          "pk": 1,
+          "dfltValue": null
+        },
+        {
+          "name": "term",
+          "type": "",
+          "notnull": true,
+          "pk": 2,
+          "dfltValue": null
+        },
+        {
+          "name": "pgno",
+          "type": "",
+          "notnull": false,
+          "pk": 0,
+          "dfltValue": null
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    }
+  },
+  "triggers": {
+    "categories_ad": "CREATE TRIGGER categories_ad AFTER DELETE ON categories BEGIN\n        INSERT INTO categories_fts(categories_fts, rowid, name, description) VALUES('delete', old.rowid, old.name, old.description);\n      END",
+    "categories_ai": "CREATE TRIGGER categories_ai AFTER INSERT ON categories BEGIN\n        INSERT INTO categories_fts(rowid, name, description) VALUES (new.rowid, new.name, new.description);\n      END",
+    "categories_au": "CREATE TRIGGER categories_au AFTER UPDATE ON categories BEGIN\n        INSERT INTO categories_fts(categories_fts, rowid, name, description) VALUES('delete', old.rowid, old.name, old.description);\n        INSERT INTO categories_fts(rowid, name, description) VALUES (new.rowid, new.name, new.description);\n      END",
+    "products_ad": "CREATE TRIGGER products_ad AFTER DELETE ON products BEGIN\n        INSERT INTO products_fts(products_fts, rowid, name, barcode) VALUES('delete', old.rowid, old.name, old.barcode);\n      END",
+    "products_ai": "CREATE TRIGGER products_ai AFTER INSERT ON products BEGIN\n        INSERT INTO products_fts(rowid, name, barcode) VALUES (new.rowid, new.name, new.barcode);\n      END",
+    "products_au": "CREATE TRIGGER products_au AFTER UPDATE ON products BEGIN\n        INSERT INTO products_fts(products_fts, rowid, name, barcode) VALUES('delete', old.rowid, old.name, old.barcode);\n        INSERT INTO products_fts(rowid, name, barcode) VALUES (new.rowid, new.name, new.barcode);\n      END",
+    "suppliers_ad": "CREATE TRIGGER suppliers_ad AFTER DELETE ON suppliers BEGIN\n        INSERT INTO suppliers_fts(suppliers_fts, rowid, name, contact_person, phone, email, address) VALUES('delete', old.rowid, old.name, old.contact_person, old.phone, old.email, old.address);\n      END",
+    "suppliers_ai": "CREATE TRIGGER suppliers_ai AFTER INSERT ON suppliers BEGIN\n        INSERT INTO suppliers_fts(rowid, name, contact_person, phone, email, address) VALUES (new.rowid, new.name, new.contact_person, new.phone, new.email, new.address);\n      END",
+    "suppliers_au": "CREATE TRIGGER suppliers_au AFTER UPDATE ON suppliers BEGIN\n        INSERT INTO suppliers_fts(suppliers_fts, rowid, name, contact_person, phone, email, address) VALUES('delete', old.rowid, old.name, old.contact_person, old.phone, old.email, old.address);\n        INSERT INTO suppliers_fts(rowid, name, contact_person, phone, email, address) VALUES (new.rowid, new.name, new.contact_person, new.phone, new.email, new.address);\n      END",
+    "trg_stock_ledger_sync": "CREATE TRIGGER trg_stock_ledger_sync\n      AFTER INSERT ON stock_adjustments\n      BEGIN\n        UPDATE products\n        SET quantity_in_stock = COALESCE(\n              (SELECT SUM(quantity_change) FROM stock_adjustments WHERE product_id = NEW.product_id),\n              0\n            ),\n            updated_at = CURRENT_TIMESTAMP\n        WHERE id = NEW.product_id;\n      END",
+    "users_ad": "CREATE TRIGGER users_ad AFTER DELETE ON users BEGIN\n        INSERT INTO users_fts(users_fts, rowid, username, email) VALUES('delete', old.rowid, old.username, old.email);\n      END",
+    "users_ai": "CREATE TRIGGER users_ai AFTER INSERT ON users BEGIN\n        INSERT INTO users_fts(rowid, username, email) VALUES (new.rowid, new.username, new.email);\n      END",
+    "users_au": "CREATE TRIGGER users_au AFTER UPDATE ON users BEGIN\n        INSERT INTO users_fts(users_fts, rowid, username, email) VALUES('delete', old.rowid, old.username, old.email);\n        INSERT INTO users_fts(rowid, username, email) VALUES (new.rowid, new.username, new.email);\n      END"
+  }
+}
