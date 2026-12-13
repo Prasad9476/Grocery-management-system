@@ -10,7 +10,7 @@ const router = express.Router();
 const validateRefundItems = [
   body('items').isArray({ min: 1 }).withMessage('At least one item is required'),
   body('items.*.saleItemId').notEmpty().withMessage('saleItemId is required'),
-  body('items.*.quantity').isInt({ min: 1 }).withMessage('Quantity must be at least 1')
+  body('items.*.quantity').isFloat({ min: 0.001 }).withMessage('Quantity must be greater than 0')
 ];
 
 // Read routes (all authenticated users)

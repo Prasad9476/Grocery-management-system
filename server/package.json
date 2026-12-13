@@ -17,6 +17,7 @@
     "demo:seed": "node scripts/seed-demo-anomalies.mjs",
     "demo:check": "node scripts/check-demo-anomalies.mjs",
     "demo:clean": "node scripts/unseed-demo-anomalies.mjs",
+    "backup": "node scripts/backup.mjs",
     "loadtest:node": "node load-test/bencher.mjs",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --detectOpenHandles"
   },

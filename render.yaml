@@ -29,6 +29,7 @@ services:
         value: admin@grocery.com
         sync: false
       - key: ADMIN_PASSWORD
+        generateValue: true
         sync: false
       - key: CLIENT_URL
         sync: false

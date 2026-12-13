@@ -21,6 +21,8 @@ import storeRoutes from './routes/storeRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import roleRoutes from './routes/roleRoutes.js';
 import transferRoutes from './routes/transferRoutes.js';
+import whatsappRoutes from './routes/whatsappRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 
 dotenv.config();
 
@@ -28,6 +30,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+
+// Trust the first proxy (Render/LB) so rate limiting and logging see the
+// real client IP instead of the shared proxy IP.
+app.set('trust proxy', 1);
 
 // Middleware
 // Request body size caps prevent oversized-payload abuse (DoS).
@@ -41,20 +47,29 @@ app.use('/api', (req, res, next) => {
   return apiLimiter(req, res, next);
 });
 
-// CORS — restrict to configured frontend origins. Falls back to open only when
-// CLIENT_URL is unset (e.g. development without .env). Env is read lazily so
-// dotenv.config() above populates it before routes serve requests.
+// CORS — restrict to configured frontend origins.
+// - When CLIENT_URL is set, only those origins are allowed.
+// - In production with no CLIENT_URL, fail closed: no cross-origin access
+//   (origin: false) unless explicitly configured.
+// - In development without CLIENT_URL, allow local dev origins.
 const allowedOrigins = (process.env.CLIENT_URL || '')
   .split(',')
   .map(s => s.trim())
   .filter(Boolean);
 
+let corsOrigin;
+if (allowedOrigins.length > 0) {
+  corsOrigin = allowedOrigins;
+} else if (process.env.NODE_ENV === 'production') {
+  corsOrigin = false;
+} else {
+  corsOrigin = true;
+}
+
 // credentials: false (default) is correct here — this API uses Bearer tokens,
 // not cookies, so Access-Control-Allow-Credentials is not needed and should
 // not be advertised as supported.
-app.use(cors({
-  origin: allowedOrigins.length > 0 ? allowedOrigins : true
-}));
+app.use(cors({ origin: corsOrigin }));
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -67,6 +82,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/roles', roleRoutes);
 app.use('/api/stores', storeRoutes);
 app.use('/api/transfers', transferRoutes);
+app.use('/api/whatsapp', whatsappRoutes);
+app.use('/api/ai', aiRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);

@@ -25,7 +25,8 @@ export const initializeDatabase = () => {
         username TEXT NOT NULL UNIQUE,
         email TEXT NOT NULL UNIQUE,
         password TEXT NOT NULL,
-        role TEXT NOT NULL CHECK(role IN ('admin', 'staff')),
+        role TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
         store_id TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -74,6 +75,7 @@ export const initializeDatabase = () => {
         store_id TEXT,
         price REAL NOT NULL,
         cost_price REAL NOT NULL,
+        gst_rate REAL NOT NULL DEFAULT 18,
         quantity_in_stock INTEGER NOT NULL DEFAULT 0,
         unit TEXT NOT NULL,
         expiry_date DATETIME,
@@ -148,6 +150,10 @@ export const initializeDatabase = () => {
         payment_method TEXT NOT NULL CHECK(payment_method IN ('cash', 'card', 'upi')),
         payment_details TEXT,
         idempotency_key TEXT,
+        voided INTEGER NOT NULL DEFAULT 0,
+        voided_at DATETIME,
+        voided_by TEXT,
+        void_reason TEXT,
         sale_date DATETIME DEFAULT CURRENT_TIMESTAMP,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -434,10 +440,7 @@ export const initializeDatabase = () => {
       AFTER INSERT ON stock_adjustments
       BEGIN
         UPDATE products
-        SET quantity_in_stock = COALESCE(
-              (SELECT SUM(quantity_change) FROM stock_adjustments WHERE product_id = NEW.product_id),
-              0
-            ),
+        SET quantity_in_stock = quantity_in_stock + NEW.quantity_change,
             updated_at = CURRENT_TIMESTAMP
         WHERE id = NEW.product_id;
       END;

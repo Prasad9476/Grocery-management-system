@@ -188,6 +188,13 @@ export const searchService = {
   globalSearch: (q) => api.get('/search', { params: { q } })
 };
 
+export const whatsappService = {
+  getStatus: () => api.get('/whatsapp/status'),
+  sendMessage: (to, message) => api.post('/whatsapp/send', { to, message }),
+  sendInvoice: (saleId, to) => api.post(`/whatsapp/invoice/${saleId}`, { to }),
+  sendLowStockAlert: (to) => api.post('/whatsapp/low-stock-alert', { to })
+};
+
 export const reportService = {
   getDashboardSummary: (startDate, endDate) =>
     api.get('/reports/dashboard/summary', { params: { startDate, endDate } }),
@@ -224,6 +231,9 @@ export const reportService = {
 
   getSalesForecast: (days = 7, historyDays = 30) =>
     api.get('/reports/forecast', { params: { days, historyDays } }),
+
+  getProductDemandForecast: (days = 7, historyDays = 30) =>
+    api.get('/reports/product-demand-forecast', { params: { days, historyDays } }),
 
   getExpiryCheckLogs: (limit = 10) =>
     api.get('/reports/expiry-check-logs', { params: { limit } }),

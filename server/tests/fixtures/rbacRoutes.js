@@ -108,8 +108,18 @@ export const ROUTE_PERMISSIONS = {
   'GET /api/reports/supplier/performance': ['reports:read'],
   'GET /api/reports/low-stock-po-suggestions': ['reports:po-suggestions', 'reports:read'],
   'GET /api/reports/forecast': ['reports:forecast', 'reports:read'],
+  'GET /api/reports/product-demand-forecast': ['reports:forecast', 'reports:read'],
   'GET /api/reports/expiry-check-logs': ['reports:read'],
   'GET /api/reports/anomalies': ['reports:anomalies'],
+  // ── /api/whatsapp ──────────────────────────────────────────────────────────
+  'GET /api/whatsapp/status': [],
+  'POST /api/whatsapp/send': ['whatsapp:send'],
+  'POST /api/whatsapp/invoice/:saleId': ['whatsapp:send'],
+  'POST /api/whatsapp/low-stock-alert': ['whatsapp:send'],
+  'GET /api/whatsapp/webhook': [],
+  'POST /api/whatsapp/webhook': [],
+  // ── /api/ai ────────────────────────────────────────────────────────────────
+  'POST /api/ai/query': ['reports:read'],
   // ── /api/reconciliations ─────────────────────────────────────────────────
   'GET /api/reconciliations': ['reconciliations:read'],
   'POST /api/reconciliations': ['reconciliations:create'],

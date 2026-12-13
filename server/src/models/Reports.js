@@ -366,19 +366,114 @@ export const Reports = {
       });
     }
 
+    // Trend: compare the trailing 7-day average to the preceding 7-day average.
+    const recent = rows.slice(-7);
+    const earlier = rows.slice(-14, -7);
+    const recentAvg = recent.length ? recent.reduce((s, r) => s + r.revenue, 0) / recent.length : avgDaily;
+    const earlierAvg = earlier.length ? earlier.reduce((s, r) => s + r.revenue, 0) / earlier.length : recentAvg;
+    const trend = earlierAvg === 0
+      ? (recentAvg > 0 ? 'increasing' : 'stable')
+      : (Math.abs(recentAvg - earlierAvg) / earlierAvg < 0.05 ? 'stable' : recentAvg > earlierAvg ? 'increasing' : 'decreasing');
+
+    // Peak forecast day.
+    const peak = forecast.reduce((best, f) => (f.predicted_revenue > best.predicted_revenue ? f : best), forecast[0]);
+
+    // Human-readable explanation of the statistical forecast.
+    const inr = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(n) || 0);
+    const trendPhrase = {
+      increasing: 'trending upward',
+      decreasing: 'trending downward',
+      stable: 'holding steady'
+    }[trend];
+    const explanation = [
+      `Based on the last ${rows.length} days of sales, daily revenue is ${trendPhrase}.`,
+      `Expected revenue over the next ${days} days: ${inr(totalForecast)}.`,
+      confidence === 'low'
+        ? 'Confidence is low — collect more sales history before relying on this forecast for purchasing.'
+        : `Confidence is ${confidence}.`,
+      `Highest demand is expected around ${peak.date}.`
+    ].join(' ');
+
     // Confidence from data volume + stability.
     const mean = weightedSum / weightTotal;
     const variance = rows.reduce((s, r) => s + Math.pow(r.revenue - mean, 2), 0) / rows.length;
     const cv = mean === 0 ? 0 : Math.sqrt(variance) / mean;
     const confidence = rows.length < 7 || cv > 1.2 ? 'low' : cv > 0.6 ? 'medium' : 'high';
+    const totalForecast = Math.round(forecast.reduce((s, f) => s + f.predicted_revenue, 0) * 100) / 100;
 
     return {
       method: 'weighted-moving-average',
       confidence,
+      trend,
+      explanation,
       based_on_days: rows.length,
       avg_daily_revenue: Math.round(avgDaily * 100) / 100,
       forecast,
-      total_forecast: Math.round(forecast.reduce((s, f) => s + f.predicted_revenue, 0) * 100) / 100
+      peak_day: peak.date,
+      total_forecast: totalForecast
+    };
+  },
+
+  // Product-level demand forecast: predicts units demanded per product over the
+  // next `days` days from historical sales velocity, and derives a suggested
+  // reorder quantity vs current stock. Used to refine smart reorder POs.
+  getProductDemandForecast: (days = 7, historyDays = 30, storeId = null) => {
+    const rows = db.prepare(`
+      SELECT p.id as product_id, p.name, p.barcode, p.unit, p.cost_price,
+             p.quantity_in_stock, p.low_stock_threshold, p.lead_time_days,
+             s.name as supplier_name,
+             COALESCE((
+               SELECT SUM(si.quantity)
+               FROM sale_items si
+               JOIN sales sl ON sl.id = si.sale_id
+               WHERE si.product_id = p.id
+                 AND DATE(sl.sale_date) >= DATE('now', '-' || ? || ' days')
+                 ${storeId ? 'AND (sl.store_id = ? OR sl.store_id IS NULL)' : ''}
+             ), 0) as units_sold
+      FROM products p
+      LEFT JOIN suppliers s ON p.supplier_id = s.id
+      WHERE 1=1
+        ${storeId ? 'AND (p.store_id = ? OR p.store_id IS NULL)' : ''}
+    `);
+
+    const all = storeId ? rows.all(historyDays, storeId) : rows.all(historyDays);
+
+    const products = all.map(row => {
+      const leadTime = row.lead_time_days || 7;
+      const avgDaily = leadTime > 0 ? (row.units_sold || 0) / leadTime : 0;
+      const predictedDemand = Math.ceil(avgDaily * days);
+      const safetyStock = Math.ceil(avgDaily * leadTime); // one lead-time of buffer
+      const suggestedReorder = Math.max(0, predictedDemand + safetyStock - (row.quantity_in_stock || 0));
+      const suggestedCost = Math.round(suggestedReorder * (row.cost_price || 0) * 100) / 100;
+
+      return {
+        product_id: row.product_id,
+        name: row.name,
+        barcode: row.barcode,
+        unit: row.unit,
+        supplier_name: row.supplier_name,
+        cost_price: row.cost_price,
+        quantity_in_stock: row.quantity_in_stock,
+        low_stock_threshold: row.low_stock_threshold,
+        lead_time_days: leadTime,
+        avg_daily_demand: Math.round(avgDaily * 100) / 100,
+        units_sold_in_history: row.units_sold || 0,
+        predicted_demand: predictedDemand,
+        suggested_reorder: suggestedReorder,
+        suggested_cost: suggestedCost
+      };
+    });
+
+    products.sort((a, b) => b.suggested_reorder - a.suggested_reorder || b.suggested_cost - a.suggested_cost);
+
+    const totalCost = Math.round(products.reduce((s, p) => s + p.suggested_cost, 0) * 100) / 100;
+
+    return {
+      method: 'historical-velocity',
+      days,
+      historyDays,
+      total_cost: totalCost,
+      products: products.filter(p => p.suggested_reorder > 0)
     };
   }
 };

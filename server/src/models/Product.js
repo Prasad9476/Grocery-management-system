@@ -24,7 +24,7 @@ export const Product = {
   create: (data) => {
     const {
       name, barcode, categoryId, supplierId,
-      price, costPrice, unit, quantity, expiryDate, lowStockThreshold, storeId,
+      price, costPrice, gstRate, unit, quantity, expiryDate, lowStockThreshold, storeId,
       leadTimeDays, reorderQuantity
     } = data;
     
@@ -32,15 +32,15 @@ export const Product = {
     const stmt = db.prepare(`
       INSERT INTO products (
         id, name, barcode, category_id, supplier_id, store_id,
-        price, cost_price, unit, quantity_in_stock,
+        price, cost_price, gst_rate, unit, quantity_in_stock,
         expiry_date, low_stock_threshold, lead_time_days, reorder_quantity
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     
     stmt.run(
       id, name, barcode, categoryId, supplierId, storeId || null,
-      price, costPrice, unit, quantity || 0,
+      price, costPrice, gstRate ?? 18, unit, 0,
       expiryDate || null, lowStockThreshold || 10,
       leadTimeDays || 7, reorderQuantity || 0
     );
@@ -159,7 +159,7 @@ export const Product = {
   update: (id, data) => {
     const {
       name, barcode, categoryId, supplierId,
-      price, costPrice, unit, expiryDate, lowStockThreshold,
+      price, costPrice, gstRate, unit, expiryDate, lowStockThreshold,
       leadTimeDays, reorderQuantity
     } = data;
 
@@ -171,6 +171,7 @@ export const Product = {
           supplier_id = COALESCE(?, supplier_id),
           price = COALESCE(?, price),
           cost_price = COALESCE(?, cost_price),
+          gst_rate = COALESCE(?, gst_rate),
           unit = COALESCE(?, unit),
           expiry_date = COALESCE(?, expiry_date),
           low_stock_threshold = COALESCE(?, low_stock_threshold),
@@ -182,7 +183,7 @@ export const Product = {
 
     stmt.run(
       name || null, barcode || null, categoryId || null, supplierId || null,
-      price || null, costPrice || null, unit || null,
+      price || null, costPrice || null, gstRate || null, unit || null,
       expiryDate || null, lowStockThreshold || null,
       leadTimeDays || null, reorderQuantity || null, id
     );

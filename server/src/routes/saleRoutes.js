@@ -22,8 +22,7 @@ const validatePayments = [
 
 const validateSaleItems = [
   body('items.*.productId').notEmpty().withMessage('Product ID is required'),
-  body('items.*.quantity').isInt({ min: 1 }).withMessage('Quantity must be at least 1'),
-  body('items.*.unitPrice').isFloat({ min: 0 }).withMessage('Unit price must be valid')
+  body('items.*.quantity').isFloat({ min: 0.001 }).withMessage('Quantity must be greater than 0')
 ];
 
 // Read routes (all authenticated users)

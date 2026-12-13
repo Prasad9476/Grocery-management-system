@@ -22,6 +22,8 @@ import { ReconciliationPage } from './pages/ReconciliationPage';
 import { RolesPage } from './pages/RolesPage';
 import { TransfersPage } from './pages/TransfersPage';
 import { POSuggestionsPage } from './pages/POSuggestionsPage';
+import { WhatsAppSettingsPage } from './pages/WhatsAppSettingsPage';
+import { AISearchPage } from './pages/AISearchPage';
 import { AnomaliesPage } from './pages/AnomaliesPage';
 import './index.css';
 
@@ -51,6 +53,8 @@ function App() {
           <Route path="/roles" element={<ProtectedRoute requiredPermission="roles:read"><RolesPage /></ProtectedRoute>} />
           <Route path="/transfers" element={<ProtectedRoute requiredPermission="stores:transfer"><TransfersPage /></ProtectedRoute>} />
           <Route path="/po-suggestions" element={<ProtectedRoute requiredPermission="reports:po-suggestions"><POSuggestionsPage /></ProtectedRoute>} />
+          <Route path="/whatsapp" element={<ProtectedRoute requiredPermission="whatsapp:send"><WhatsAppSettingsPage /></ProtectedRoute>} />
+          <Route path="/ai" element={<ProtectedRoute requiredPermission="reports:read"><AISearchPage /></ProtectedRoute>} />
           
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           </Routes>

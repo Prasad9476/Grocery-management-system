@@ -3,7 +3,11 @@ export const errorHandler = (err, req, res, next) => {
   console.error('Error:', err);
 
   const status = err.status || 500;
-  const message = err.message || 'Internal Server Error';
+  // Never leak raw DB/driver messages (e.g. SQLite CHECK constraints) to
+  // clients. Only trusted AppError messages for 4xx; generic for 5xx.
+  const message = status >= 500
+    ? 'Internal Server Error'
+    : (err.message || 'Request failed');
 
   res.status(status).json({
     success: false,

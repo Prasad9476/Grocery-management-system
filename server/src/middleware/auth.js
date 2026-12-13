@@ -19,14 +19,18 @@ export const authenticate = (req, res, next) => {
 
     req.user = decoded;
 
-    // Backfill store_id for tokens minted before multi-store support so that
-    // store-scoped queries always have a value to filter on.
+    // Backfill store_id for tokens minted before multi-store support and reject
+    // deactivated users so a deleted account can no longer authenticate.
+    const user = User.findById(req.user.userId);
+    if (!user) {
+      throw new AppError('User not found', 401);
+    }
+    if (!user.is_active) {
+      throw new AppError('Account is deactivated', 401);
+    }
     if (!req.user.store_id) {
-      const user = User.findById(req.user.userId);
-      if (user) {
-        req.user.store_id = user.store_id || null;
-        req.user.role = user.role || req.user.role;
-      }
+      req.user.store_id = user.store_id || null;
+      req.user.role = user.role || req.user.role;
     }
 
     // Store switching: a client-side "active store" (X-Store-Id header) may

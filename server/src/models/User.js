@@ -75,6 +75,16 @@ export const User = {
     return result.changes > 0;
   },
 
+  // Soft-deactivate so existing tokens stop working on the next request
+  // (authenticate rejects inactive users). Preserves the audit trail.
+  deactivate: (id) => {
+    const stmt = db.prepare(
+      'UPDATE users SET is_active = 0, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+    );
+    const result = stmt.run(id);
+    return result.changes > 0;
+  },
+
   count: () => {
     const stmt = db.prepare('SELECT COUNT(*) as count FROM users');
     return stmt.get().count;

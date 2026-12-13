@@ -144,6 +144,54 @@ export const Anomalies = {
       }
     }
 
+    // ── 4. Small-N fallback rules ──────────────────────────────────────────
+    // Z-scores need ~11+ cashiers to ever fire (max z = sqrt(n-1)). For the
+    // small teams this product actually targets, supplement with fixed
+    // thresholds and per-user history comparisons so the detector is not
+    // silently dead.
+    const REFUND_RATE_THRESHOLD = 0.05; // 5% of sales value
+    for (const r of rates) {
+      if (r.rate > REFUND_RATE_THRESHOLD && !anomalies.some(a => a.id === `refund-rate-${r.uid}`)) {
+        anomalies.push({
+          id: `refund-rate-fixed-${r.uid}`,
+          type: 'refund-rate',
+          severity: 'medium',
+          userId: r.uid,
+          userName: userName(r.uid),
+          metric: 'refund rate (refund $ / sales $)',
+          value: Math.round(r.rate * 10000) / 10000,
+          mean: Math.round(rateMean * 10000) / 10000,
+          stdDev: Math.round(rateStd * 10000) / 10000,
+          zScore: null,
+          detail: `Refund rate ${(r.rate * 100).toFixed(2)}% exceeds fixed threshold ${(REFUND_RATE_THRESHOLD * 100).toFixed(0)}% (${r.count} sales).`,
+        });
+      }
+    }
+
+    // ── 5. Voided sales (audit-trail risk) ─────────────────────────────────
+    const voided = db.prepare(`
+      SELECT voided_by AS uid, COUNT(*) AS c
+      FROM sales
+      WHERE voided = 1 AND ${salesRange.replace('sale_date', 'voided_at')}${storeIdSql}
+      GROUP BY voided_by
+    `).all(...params);
+    for (const v of voided) {
+      if (!v.uid || v.c <= 0) continue;
+      anomalies.push({
+        id: `voided-sales-${v.uid}`,
+        type: 'voided-sales',
+        severity: 'high',
+        userId: v.uid,
+        userName: userName(v.uid),
+        metric: 'voided sales count',
+        value: v.c,
+        mean: null,
+        stdDev: null,
+        zScore: null,
+        detail: `${v.c} sale(s) voided by this user in the window.`,
+      });
+    }
+
     return {
       generatedAt: new Date().toISOString(),
       startDate,

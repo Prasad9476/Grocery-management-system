@@ -6,12 +6,12 @@ import * as userController from '../controllers/userController.js';
 
 const router = express.Router();
 
-// Public routes
-router.post('/register', registerLimiter, [
-  body('username').trim().notEmpty().withMessage('Username is required'),
-  body('email').isEmail().withMessage('Valid email is required'),
-  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters')
-], userController.register);
+// Public registration disabled (S5).
+// router.post('/register', registerLimiter, [
+//   body('username').trim().notEmpty().withMessage('Username is required'),
+//   body('email').isEmail().withMessage('Valid email is required'),
+//   body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters')
+// ], userController.register);
 
 router.post('/login', loginLimiter, [
   body('email').isEmail().withMessage('Valid email is required'),

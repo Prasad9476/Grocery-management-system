@@ -26,11 +26,15 @@ export const OfflineProvider = ({ children }) => {
   const [pending, setPending] = useState(() => loadQueue());
   const [flushing, setFlushing] = useState(false);
 
-  const enqueueSale = useCallback((payload) => {
+  const enqueueSale = useCallback((payload, idempotencyKey = null) => {
     const record = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       type: 'sale',
       createdAt: new Date().toISOString(),
+      // Preserve the originating checkout intent so sync replays the same sale
+      // instead of creating a duplicate if the first attempt actually committed.
+      clientTimestamp: new Date().toISOString(),
+      idempotencyKey,
       payload
     };
     setPending(prev => {
@@ -51,7 +55,8 @@ export const OfflineProvider = ({ children }) => {
       const results = [];
       for (const record of queue) {
         try {
-          await api.post('/sales', record.payload);
+          const headers = record.idempotencyKey ? { 'Idempotency-Key': record.idempotencyKey } : {};
+          await api.post('/sales', record.payload, { headers });
           results.push({ id: record.id, ok: true });
         } catch (err) {
           // Shipping the remaining queue is better than blocking on one bad

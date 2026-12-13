@@ -13,14 +13,15 @@ A complete grocery inventory management system with POS billing, stock tracking,
 #### Backend Setup
 ```bash
 cd server
+cp .env.example .env   # then edit .env with a strong JWT_SECRET and ADMIN_PASSWORD
 npm install
-npm run seed          # Create admin user
+npm run seed          # Create admin user (generates a random password if ADMIN_PASSWORD is unset)
 npm run dev          # Start development server on port 5000
 ```
 
-**Default Admin Credentials:**
-- Email: `admin@grocery.com`
-- Password: `Admin@123`
+> **Security:** There is no hard-coded default admin password. Set `ADMIN_PASSWORD`
+> in `.env` (or let the seeder generate a one-time random password shown in the
+> seed output). Never commit `.env`.
 
 #### Frontend Setup
 ```bash

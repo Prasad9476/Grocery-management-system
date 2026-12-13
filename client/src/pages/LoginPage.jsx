@@ -6,8 +6,8 @@ import { FormInput, Button } from '../components/FormElements';
 export const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const [email, setEmail] = useState('admin@grocery.com');
-  const [password, setPassword] = useState('Admin@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -76,7 +76,7 @@ export const LoginPage = () => {
             </form>
             {import.meta.env.DEV && (
               <p className="text-center text-slate-400 mt-5 text-sm">
-                Demo: admin@grocery.com / Admin@123
+                Demo: admin@grocery.com · set ADMIN_PASSWORD in server/.env
               </p>
             )}
           </div>

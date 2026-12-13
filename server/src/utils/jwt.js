@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 
 const isPlaceholder = (secret) => {
-  return !secret || secret.length < 32 || secret.includes('your_super_secret') || secret === 'fallback_secret_key';
+  return !secret || secret.length < 32 || secret.includes('your_super_secret') || secret === 'fallback_secret_key' || secret === 'generate_a_random_64_char_hex_string';
 };
 
 export const getJwtSecret = () => {

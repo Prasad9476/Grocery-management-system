@@ -19,6 +19,11 @@ export const Sale = {
   // payments: optional [{ method, amount }] split breakdown. When provided it
   // must sum to the final total (validated by the controller); it is stored as
   // JSON in payment_details. paymentMethod remains the primary/display method.
+  //
+  // Price and tax are ALWAYS resolved server-side from the product row. The
+  // client may send unitPrice/taxRate but they are ignored for pricing; they
+  // are only echoed back for UI compatibility. This prevents a cashier (or a
+  // stolen token) from selling below the catalog price.
   create: (createdBy, items, taxRate = 0.18, discountAmount = 0, paymentMethod = 'cash', payments = null, storeId = null, idempotencyKey = null) => {
     const runSale = db.transaction(() => {
       const id = generateId();
@@ -28,17 +33,20 @@ export const Sale = {
       // Aggregate duplicate productIds so stock is validated/deducted per product
       const aggregated = new Map();
       for (const item of items) {
+        if (!item.productId || !item.quantity) {
+          throw new Error('Each item must have productId and quantity');
+        }
         const existing = aggregated.get(item.productId);
         if (existing) {
           existing.quantity += item.quantity;
-          existing.total_price += item.total_price;
         } else {
           aggregated.set(item.productId, { ...item });
         }
       }
       const mergedItems = Array.from(aggregated.values());
 
-      // Re-validate stock inside the transaction (prevents race conditions)
+      // Re-validate stock inside the transaction (prevents race conditions).
+      // Price/tax are resolved from the product row — never trusted from the client.
       mergedItems.forEach(item => {
         const product = Product.findById(item.productId);
         if (!product) {
@@ -50,25 +58,40 @@ export const Sale = {
         if (product.quantity_in_stock < item.quantity) {
           throw new Error(`Insufficient stock for ${product.name}. Available: ${product.quantity_in_stock}`);
         }
-        subtotal += item.total_price;
+        // Server-side price (rounded to 2 decimals). unitPrice from the client
+        // is ignored for pricing.
+        const unitPrice = Math.round(Number(product.price) * 100) / 100;
+        const lineTotal = Math.round(unitPrice * item.quantity * 100) / 100;
+        item.unitPrice = unitPrice;
+        item.total_price = lineTotal;
+        subtotal += lineTotal;
       });
 
-      const taxAmount = subtotal * taxRate;
-      const discountAmt = Math.max(0, Math.min(discountAmount, subtotal));
-      const totalAmount = subtotal + taxAmount - discountAmt;
+      // Tax is computed server-side from per-product GST rates where available,
+      // falling back to the requested taxRate. Round per line item so the sum
+      // of rounded lines never drifts from the rounded total.
+      const itemsWithTax = mergedItems.map(item => {
+        const product = Product.findById(item.productId);
+        const gstRate = product && Number.isFinite(product.gst_rate) ? Number(product.gst_rate) : (taxRate * 100);
+        const tax = Math.round(item.total_price * (gstRate / 100) * 100) / 100;
+        return { ...item, gstRate, tax };
+      });
+
+      const clampedDiscount = Math.max(0, Math.min(Number(discountAmount) || 0, subtotal));
+      const taxAmount = itemsWithTax.reduce((s, i) => s + i.tax, 0);
+      const totalAmount = Math.round((subtotal + taxAmount - clampedDiscount) * 100) / 100;
 
       const stmt = db.prepare(`
         INSERT INTO sales (id, invoice_number, created_by, store_id, subtotal, tax_amount, discount_amount, total_amount, payment_method, payment_details, idempotency_key)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
-      stmt.run(id, invoiceNumber, createdBy, storeId || null, subtotal, taxAmount, discountAmount, totalAmount, paymentMethod,
+      stmt.run(id, invoiceNumber, createdBy, storeId || null, subtotal, taxAmount, clampedDiscount, totalAmount, paymentMethod,
         payments ? JSON.stringify(payments) : null, idempotencyKey || null);
 
       // Add sale items (use unitPrice camelCase — matches what controller sends)
-      mergedItems.forEach(item => {
+      itemsWithTax.forEach(item => {
         SaleItem.create(id, item.productId, item.quantity, item.unitPrice);
         const prevQty = Product.findById(item.productId).quantity_in_stock;
-        Product.updateStock(item.productId, -item.quantity, 'sale');
         StockAdjustment.log({
           productId: item.productId,
           quantityChange: -item.quantity,
@@ -95,7 +118,7 @@ export const Sale = {
       FROM sales s
       LEFT JOIN users u ON s.created_by = u.id
       LEFT JOIN stores st ON s.store_id = st.id
-      WHERE s.id = ?
+      WHERE s.id = ? AND s.voided = 0
     `);
     return withPayments(stmt.get(id));
   },
@@ -106,7 +129,7 @@ export const Sale = {
       FROM sales s
       LEFT JOIN users u ON s.created_by = u.id
       LEFT JOIN stores st ON s.store_id = st.id
-      WHERE s.invoice_number = ? ${storeId ? 'AND (s.store_id = ? OR s.store_id IS NULL)' : ''}
+      WHERE s.invoice_number = ? ${storeId ? 'AND (s.store_id = ? OR s.store_id IS NULL)' : ''} AND s.voided = 0
     `);
     return storeId ? stmt.get(invoiceNumber, storeId) : stmt.get(invoiceNumber);
   },
@@ -117,7 +140,7 @@ export const Sale = {
       FROM sales s
       LEFT JOIN users u ON s.created_by = u.id
       LEFT JOIN stores st ON s.store_id = st.id
-      WHERE 1=1
+      WHERE s.voided = 0
     `;
     const params = [];
 
@@ -127,13 +150,13 @@ export const Sale = {
     }
 
     if (filters.startDate) {
-      query += ' AND DATE(s.sale_date) >= ?';
+      query += ' AND s.sale_date >= ?';
       params.push(filters.startDate);
     }
 
     if (filters.endDate) {
-      query += ' AND DATE(s.sale_date) <= ?';
-      params.push(filters.endDate);
+      query += ' AND s.sale_date <= ?';
+      params.push(filters.endDate + 'T23:59:59');
     }
 
     if (filters.createdBy) {
@@ -150,33 +173,41 @@ export const Sale = {
 
   delete: (id, deletedBy) => {
     const runDelete = db.transaction(() => {
-      const sale = db.prepare('SELECT * FROM sales WHERE id = ?').get(id);
-      const saleItems = SaleItem.getBySaleId(id);
+      const sale = db.prepare('SELECT * FROM sales WHERE id = ? AND voided = 0').get(id);
+      if (!sale) return false;
 
+      // Soft-void: keep the audit trail, mark the sale voided, and reverse the
+      // stock so it no longer counts toward available inventory. A return after
+      // close should be a refund instead.
+      const saleItems = SaleItem.getBySaleId(id);
       saleItems.forEach(item => {
-        const prevQty = Product.findById(item.product_id).quantity_in_stock;
-        Product.updateStock(item.product_id, item.quantity, 'sale_delete');
-        StockAdjustment.log({
-          productId: item.product_id,
-          quantityChange: item.quantity,
-          previousQuantity: prevQty,
-          newQuantity: prevQty + item.quantity,
-          reason: 'sale',
-          referenceId: id,
-          referenceType: 'sale',
-          notes: sale ? `Sale ${sale.invoice_number} deleted` : 'Sale deleted',
-          adjustedBy: deletedBy || sale?.created_by || 'system',
-          storeId: sale?.store_id || null
-        });
+        const product = Product.findById(item.product_id);
+        const prevQty = product ? product.quantity_in_stock : 0;
+        if (product) {
+          Product.updateStock(item.product_id, item.quantity, 'sale_void');
+          StockAdjustment.log({
+            productId: item.product_id,
+            quantityChange: item.quantity,
+            previousQuantity: prevQty,
+            newQuantity: prevQty + item.quantity,
+            reason: 'sale',
+            referenceId: id,
+            referenceType: 'sale',
+            notes: `Sale ${sale.invoice_number} voided`,
+            adjustedBy: deletedBy || sale.created_by || 'system',
+            storeId: sale.store_id || null
+          });
+        }
       });
 
-      const deleteItemsStmt = db.prepare('DELETE FROM sale_items WHERE sale_id = ?');
-      const deleteSaleStmt = db.prepare('DELETE FROM sales WHERE id = ?');
+      const stmt = db.prepare(`
+        UPDATE sales
+        SET voided = 1, voided_at = CURRENT_TIMESTAMP, voided_by = ?, void_reason = 'voided'
+        WHERE id = ?
+      `);
+      stmt.run(deletedBy || sale.created_by || 'system', id);
 
-      deleteItemsStmt.run(id);
-      const result = deleteSaleStmt.run(id);
-
-      return result.changes > 0;
+      return true;
     });
 
     return runDelete();
@@ -184,8 +215,8 @@ export const Sale = {
 
   count: (storeId = null) => {
     const stmt = storeId
-      ? db.prepare('SELECT COUNT(*) as count FROM sales WHERE store_id = ? OR store_id IS NULL')
-      : db.prepare('SELECT COUNT(*) as count FROM sales');
+      ? db.prepare('SELECT COUNT(*) as count FROM sales WHERE voided = 0 AND (store_id = ? OR store_id IS NULL)')
+      : db.prepare('SELECT COUNT(*) as count FROM sales WHERE voided = 0');
     return stmt.get(...(storeId ? [storeId] : [])).count;
   },
 
@@ -196,10 +227,12 @@ export const Sale = {
              COALESCE(SUM(tax_amount), 0) as tax,
              COUNT(*) as count
       FROM sales
-      WHERE DATE(sale_date) >= ? AND DATE(sale_date) <= ?
+      WHERE sale_date >= ? AND sale_date <= ?
+        AND voided = 0
         ${storeId ? 'AND (store_id = ? OR store_id IS NULL)' : ''}
     `);
-    return storeId ? stmt.get(startDate, endDate, storeId) : stmt.get(startDate, endDate);
+    const end = endDate.includes('T') ? endDate : `${endDate}T23:59:59`;
+    return storeId ? stmt.get(startDate, end, storeId) : stmt.get(startDate, end);
   },
 
   getTopSellingProducts: (limit = 10, days = 30, storeId = null) => {
@@ -210,6 +243,7 @@ export const Sale = {
       JOIN products p ON si.product_id = p.id
       JOIN sales s ON si.sale_id = s.id
       WHERE DATE(s.sale_date) >= DATE('now', '-' || ? || ' days')
+        AND s.voided = 0
         ${storeId ? 'AND (s.store_id = ? OR s.store_id IS NULL)' : ''}
       GROUP BY p.id
       ORDER BY total_quantity_sold DESC
@@ -224,14 +258,16 @@ export const Sale = {
   getReconciliation: (startDate, endDate, createdBy = null, storeId = null) => {
     const totals = { cash: 0, card: 0, upi: 0 };
     const methodMap = { cash: 'cash', card: 'card', upi: 'upi' };
-    const params = [startDate, endDate];
+    const end = endDate.includes('T') ? endDate : `${endDate}T23:59:59`;
+    const params = [startDate, end];
     if (createdBy) params.push(createdBy);
     if (storeId) params.push(storeId);
 
     const sales = db.prepare(`
       SELECT id, total_amount, payment_method, payment_details
       FROM sales
-      WHERE DATE(sale_date) >= ? AND DATE(sale_date) <= ?
+      WHERE sale_date >= ? AND sale_date <= ?
+        AND voided = 0
         ${createdBy ? 'AND created_by = ?' : ''}
         ${storeId ? 'AND (store_id = ? OR store_id IS NULL)' : ''}
     `).all(...params);
@@ -256,6 +292,7 @@ export const Sale = {
       SELECT COALESCE(SUM(r.refund_amount), 0) as total, r.refund_method as method
       FROM refunds r JOIN sales s ON r.sale_id = s.id
       WHERE DATE(r.created_at) >= ? AND DATE(r.created_at) <= ?
+        AND s.voided = 0
         ${createdBy ? 'AND s.created_by = ?' : ''}
         ${storeId ? 'AND (s.store_id = ? OR s.store_id IS NULL)' : ''}
       GROUP BY r.refund_method
@@ -282,7 +319,7 @@ export const Sale = {
 export const SaleItem = {
   create: (saleId, productId, quantity, unitPrice) => {
     const id = generateId();
-    const totalPrice = quantity * unitPrice;
+    const totalPrice = Math.round(quantity * unitPrice * 100) / 100;
 
     const stmt = db.prepare(`
       INSERT INTO sale_items (id, sale_id, product_id, quantity, unit_price, total_price)

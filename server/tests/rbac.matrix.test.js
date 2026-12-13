@@ -22,6 +22,8 @@ import refundRoutes from '../src/routes/refundRoutes.js';
 import stockAdjustmentRoutes from '../src/routes/stockAdjustmentRoutes.js';
 import reportRoutes from '../src/routes/reportRoutes.js';
 import reconciliationRoutes from '../src/routes/reconciliationRoutes.js';
+import whatsappRoutes from '../src/routes/whatsappRoutes.js';
+import aiRoutes from '../src/routes/aiRoutes.js';
 
 // Exhaustive RBAC proof, not a spot check. Every registered route is driven
 // against every role and the outcome is asserted to be exactly 403 (when the
@@ -45,6 +47,8 @@ const MOUNTS = [
   ['/api/stock-adjustments', stockAdjustmentRoutes],
   ['/api/reports', reportRoutes],
   ['/api/reconciliations', reconciliationRoutes],
+  ['/api/whatsapp', whatsappRoutes],
+  ['/api/ai', aiRoutes],
 ];
 
 const collectRegisteredRoutes = () => {

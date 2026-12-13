@@ -214,6 +214,21 @@ export const getSalesForecast = (req, res, next) => {
   }
 };
 
+export const getProductDemandForecast = (req, res, next) => {
+  try {
+    const days = parseInt(req.query.days) || 7;
+    const historyDays = parseInt(req.query.historyDays) || 30;
+    const forecast = Reports.getProductDemandForecast(days, historyDays, storeOf(req));
+
+    res.json({
+      success: true,
+      data: forecast
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getExpiryCheckLogs = (req, res, next) => {
   try {
     const limit = parseInt(req.query.limit) || 10;

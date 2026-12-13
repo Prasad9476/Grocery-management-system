@@ -3,8 +3,18 @@ import db, { initializeDatabase } from './config/schema.js';
 import app from './app.js';
 import { initRealtimeHub } from './utils/realtime.js';
 import { startExpiryJob } from './jobs/expiryJob.js';
+import { getJwtSecret } from './utils/jwt.js';
 
 dotenv.config();
+
+// Production guard: refuse to start with a weak/missing JWT secret.
+if (process.env.NODE_ENV === 'production') {
+  const secret = getJwtSecret();
+  if (!secret || secret.length < 32) {
+    console.error('✗ JWT_SECRET must be set to a strong value (>= 32 chars) in production');
+    process.exit(1);
+  }
+}
 
 // Initialize database
 initializeDatabase();

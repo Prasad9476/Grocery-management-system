@@ -2,26 +2,30 @@ import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { Layout } from '../components/Layout';
 import { Button, Badge } from '../components/FormElements';
-import { reportService } from '../services';
+import { reportService, whatsappService } from '../services';
 import { formatCurrency } from '../utils/helpers';
 import api from '../services/api';
 
 export const POSuggestionsPage = () => {
   const [suggestions, setSuggestions] = useState([]);
   const [forecast, setForecast] = useState(null);
+  const [productForecast, setProductForecast] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [whatsappRecipient, setWhatsappRecipient] = useState('');
 
   useEffect(() => { load(); }, []);
 
   const load = async () => {
     setLoading(true);
     try {
-      const [poRes, fcRes] = await Promise.allSettled([
+      const [poRes, fcRes, pfRes] = await Promise.allSettled([
         reportService.getLowStockPOSuggestions(),
-        reportService.getSalesForecast(7, 30)
+        reportService.getSalesForecast(7, 30),
+        reportService.getProductDemandForecast(7, 30)
       ]);
       if (poRes.status === 'fulfilled') setSuggestions(poRes.value.data.data || []);
       if (fcRes.status === 'fulfilled') setForecast(fcRes.value.data.data);
+      if (pfRes.status === 'fulfilled') setProductForecast(pfRes.value.data.data);
     } catch {
       toast.error('Failed to load PO suggestions');
     } finally {
@@ -44,6 +48,28 @@ export const POSuggestionsPage = () => {
     } catch { toast.error('Could not copy'); }
   };
 
+  const sendToWhatsApp = async () => {
+    if (!whatsappRecipient) {
+      toast.error('Enter a recipient phone number');
+      return;
+    }
+    const text =
+      `🛒 *Purchase Order Suggestions*\n` +
+      `Total estimated cost: ${formatCurrency(totalCost)}\n\n` +
+      suggestions.map(g =>
+        `[${g.supplier_name || 'No Supplier'}]\n` +
+        g.items.map(i =>
+          `• ${i.name} — order ${i.suggested_quantity} ${i.unit} (stock: ${i.quantity_in_stock})`
+        ).join('\n')
+      ).join('\n\n');
+    try {
+      await whatsappService.sendMessage(whatsappRecipient, text);
+      toast.success('PO suggestions sent via WhatsApp');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to send via WhatsApp');
+    }
+  };
+
   return (
     <Layout>
       <div className="max-w-6xl mx-auto space-y-6">
@@ -55,9 +81,20 @@ export const POSuggestionsPage = () => {
               {suggestions.reduce((s, g) => s + g.items.length, 0)} low-stock items across {suggestions.length} supplier{suggestions.length !== 1 ? 's' : ''}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
+            <input
+              className="rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none w-40 md:w-48"
+              placeholder="WhatsApp number"
+              value={whatsappRecipient}
+              onChange={(e) => setWhatsappRecipient(e.target.value)}
+            />
             {suggestions.length > 0 && (
-              <Button variant="outline" onClick={copySuggestions}>📋 Copy list</Button>
+              <>
+                <Button variant="outline" onClick={copySuggestions}>📋 Copy list</Button>
+                <Button onClick={sendToWhatsApp} disabled={loading} variant="outline">
+                  💬 WhatsApp
+                </Button>
+              </>
             )}
             <Button onClick={load} disabled={loading}>↻ Refresh</Button>
           </div>
@@ -168,6 +205,50 @@ export const POSuggestionsPage = () => {
                     <td className="py-2 text-right text-emerald-300 font-bold">{formatCurrency(forecast.total_forecast)}</td>
                   </tr>
                 </tfoot>
+              </table>
+            </div>
+            <p className="text-xs text-slate-400 mt-3">{forecast.explanation}</p>
+            <p className="text-xs text-slate-500 mt-1">Trend: {forecast.trend} · Peak day: {forecast.peak_day}</p>
+          </div>
+        )}
+
+        {/* Product demand forecast */}
+        {productForecast && productForecast.products?.length > 0 && (
+          <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-100">Demand Forecast — Next 7 Days</h2>
+                <p className="text-xs text-slate-500">
+                  Predicted units demanded from historical sales velocity · Est. reorder cost {formatCurrency(productForecast.total_cost)}
+                </p>
+              </div>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-xs uppercase tracking-wider text-slate-500 border-b border-white/5">
+                    <th className="py-2 text-left font-semibold">Product</th>
+                    <th className="py-2 text-center font-semibold">Stock</th>
+                    <th className="py-2 text-center font-semibold">Avg/day</th>
+                    <th className="py-2 text-center font-semibold">Predicted demand</th>
+                    <th className="py-2 text-center font-semibold">Suggested reorder</th>
+                    <th className="py-2 text-right font-semibold">Est. cost</th>
+                    <th className="py-2 text-left font-semibold">Supplier</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {productForecast.products.map((p, i) => (
+                    <tr key={i} className="border-b border-white/5 last:border-0">
+                      <td className="py-2 text-slate-300 font-medium">{p.name}</td>
+                      <td className="py-2 text-center text-slate-400">{p.quantity_in_stock}</td>
+                      <td className="py-2 text-center text-slate-400">{p.avg_daily_demand}</td>
+                      <td className="py-2 text-center text-amber-300 font-semibold">{p.predicted_demand}</td>
+                      <td className="py-2 text-center text-emerald-300 font-semibold">{p.suggested_reorder}</td>
+                      <td className="py-2 text-right text-emerald-300">{formatCurrency(p.suggested_cost)}</td>
+                      <td className="py-2 text-slate-400 text-xs">{p.supplier_name || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </div>
           </div>

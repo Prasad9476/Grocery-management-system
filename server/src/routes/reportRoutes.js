@@ -19,6 +19,7 @@ router.get('/inventory/expired', authenticate, requirePermission('reports:read')
 router.get('/supplier/performance', authenticate, requirePermission('reports:read'), reportController.getSupplierPerformanceReport);
 router.get('/low-stock-po-suggestions', authenticate, requirePermission('reports:po-suggestions', 'reports:read'), reportController.getLowStockPOSuggestions);
 router.get('/forecast', authenticate, requirePermission('reports:forecast', 'reports:read'), reportController.getSalesForecast);
+router.get('/product-demand-forecast', authenticate, requirePermission('reports:forecast', 'reports:read'), reportController.getProductDemandForecast);
 router.get('/expiry-check-logs', authenticate, requirePermission('reports:read'), reportController.getExpiryCheckLogs);
 router.get('/anomalies', authenticate, requirePermission('reports:anomalies'), getAnomalyReport);
 

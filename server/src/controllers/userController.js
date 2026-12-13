@@ -158,11 +158,13 @@ export const deleteUser = (req, res, next) => {
       throw new AppError('Cannot delete your own account', 400);
     }
 
-    User.delete(id);
+    // Soft-deactivate instead of hard-delete so tokens are revoked and the
+    // audit trail is preserved.
+    User.deactivate(id);
 
     res.json({
       success: true,
-      message: 'User deleted successfully'
+      message: 'User deactivated successfully'
     });
   } catch (error) {
     next(error);
@@ -191,12 +193,19 @@ export const createUser = async (req, res, next) => {
     }
 
     const hashedPassword = await hashPassword(password);
-    const user = User.create(username, email, hashedPassword, role, storeId);
+    let user;
+    const createUserTx = db.transaction(() => {
+      user = User.create(username, email, hashedPassword, role, storeId);
 
-    // Pin the role in the RBAC junction table too, so permission lookups work
-    // even if the legacy `role` column is later dropped.
-    const pinRole = db.prepare('INSERT OR IGNORE INTO user_roles (user_id, role_id) VALUES (?, ?)');
-    pinRole.run(user.id, role);
+      // Pin the role in the RBAC junction table too, so permission lookups work
+      // even if the legacy `role` column is later dropped.
+      const roleRow = db.prepare('SELECT id FROM roles WHERE name = ?').get(role);
+      if (roleRow) {
+        db.prepare('INSERT OR IGNORE INTO user_roles (user_id, role_id) VALUES (?, ?)')
+          .run(user.id, roleRow.id);
+      }
+    });
+    createUserTx.immediate();
 
     res.status(201).json({
       success: true,
@@ -233,9 +242,12 @@ export const changeUserRole = (req, res, next) => {
       throw new AppError('Unknown role', 400);
     }
 
-    User.update(id, { role });
-    db.prepare('INSERT OR IGNORE INTO user_roles (user_id, role_id) VALUES (?, ?)')
-      .run(id, role);
+    const changeRoleTx = db.transaction(() => {
+      User.update(id, { role });
+      db.prepare('INSERT OR IGNORE INTO user_roles (user_id, role_id) VALUES (?, ?)')
+        .run(id, existingRole.id);
+    });
+    changeRoleTx.immediate();
 
     res.json({
       success: true,

@@ -31,8 +31,8 @@ export const createSale = (req, res, next) => {
     // Aggregate duplicate productIds so stock is validated per product
     const aggregated = new Map();
     for (const item of items) {
-      if (!item.productId || !item.quantity || !item.unitPrice) {
-        throw new AppError('Each item must have productId, quantity, and unitPrice', 400);
+      if (!item.productId || !item.quantity) {
+        throw new AppError('Each item must have productId and quantity', 400);
       }
       const existing = aggregated.get(item.productId);
       if (existing) {
@@ -55,11 +55,8 @@ export const createSale = (req, res, next) => {
       }
     });
 
-    // Calculate totals for each item
-    const processedItems = mergedItems.map(item => ({
-      ...item,
-      total_price: item.quantity * item.unitPrice
-    }));
+    // Prices are resolved server-side in the model; just forward the merged items.
+    const processedItems = mergedItems;
 
     // Clamp discount to the subtotal so a total can never go negative.
     const subtotalOfItems = processedItems.reduce((s, i) => s + i.total_price, 0);

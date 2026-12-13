@@ -196,7 +196,9 @@ export const POSPage = () => {
 
     // Offline: keep selling at the counter, queue the sale for later sync.
     if (!isOnline) {
-      const id = enqueueSale(buildPayload());
+      const id = enqueueSale(buildPayload(), saleKeyRef.current);
+      // Key consumed — clear so the next checkout gets a fresh one.
+      saleKeyRef.current = null;
       setLastReceipt({ invoice_number: 'OFFLINE-QUEUED', total_amount: total, payments: positivePayments });
       clearCartAfterSale(() => {
         // optimistic local stock decrement so the UI stays truthful offline
@@ -221,7 +223,9 @@ export const POSPage = () => {
     } catch (err) {
       // Network dropped mid-checkout — fall back to the offline queue too.
       if (!err.response) {
-        const id = enqueueSale(buildPayload());
+        const id = enqueueSale(buildPayload(), saleKeyRef.current);
+        // Key consumed — clear so the next checkout gets a fresh one.
+        saleKeyRef.current = null;
         setLastReceipt({ invoice_number: 'OFFLINE-QUEUED', total_amount: total, payments: positivePayments });
         clearCartAfterSale();
         toast.success(`Connection lost — sale queued for sync · ${id}`);

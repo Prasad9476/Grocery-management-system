@@ -1,0 +1,11 @@
+# Exclude generated/build artifacts from distribution archives (git archive).
+server/node_modules/ export-ignore
+client/node_modules/ export-ignore
+client/dist/ export-ignore
+client/dev-dist/ export-ignore
+server/*.db export-ignore
+server/*.db-wal export-ignore
+server/*.db-shm export-ignore
+server/*.env export-ignore
+client/.env export-ignore
+coverage/ export-ignore

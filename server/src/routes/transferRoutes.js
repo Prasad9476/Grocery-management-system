@@ -19,7 +19,7 @@ router.post('/',
     body('productId').notEmpty().withMessage('productId is required'),
     body('fromStoreId').notEmpty().withMessage('fromStoreId is required'),
     body('toStoreId').notEmpty().withMessage('toStoreId is required'),
-    body('quantity').isInt({ min: 1 }).withMessage('Quantity must be at least 1'),
+    body('quantity').isFloat({ min: 0.001 }).withMessage('Quantity must be greater than 0'),
     body('notes').optional().trim()
   ],
   idempotency({ table: 'transfers', buildReplay: serializeTransfer }),

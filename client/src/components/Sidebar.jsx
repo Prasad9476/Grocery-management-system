@@ -15,6 +15,8 @@ const links = [
   { to: '/suppliers', label: 'Suppliers', icon: '🏭', permission: 'suppliers:read' },
   { to: '/transfers', label: 'Transfers', icon: '🔄', permission: 'stores:transfer' },
   { to: '/po-suggestions', label: 'PO Suggestions', icon: '💡', permission: 'reports:po-suggestions' },
+  { to: '/whatsapp', label: 'WhatsApp', icon: '💬', permission: 'whatsapp:send' },
+  { to: '/ai', label: 'AI Assistant', icon: '✨', permission: 'reports:read' },
   { to: '/reports', label: 'Reports', icon: '📈', permission: 'reports:read' },
   { to: '/anomalies', label: 'Anomalies', icon: '🚨', permission: 'reports:anomalies' },
   { to: '/stores', label: 'Stores', icon: '🏪', permission: 'stores:read' },

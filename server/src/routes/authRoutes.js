@@ -15,11 +15,12 @@ router.post('/login', loginLimiter, [
   body('password').notEmpty().withMessage('Password is required')
 ], login);
 
-router.post('/register', registerLimiter, [
-  body('username').trim().notEmpty().withMessage('Username is required'),
-  body('email').isEmail().withMessage('Valid email is required'),
-  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters')
-], register);
+// Open registration disabled (S5). Accounts are created by admins via /api/users.
+// router.post('/register', registerLimiter, [
+//   body('username').trim().notEmpty().withMessage('Username is required'),
+//   body('email').isEmail().withMessage('Valid email is required'),
+//   body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters')
+// ], register);
 
 router.get('/me', authenticate, getProfile);
 

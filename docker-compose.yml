@@ -8,12 +8,15 @@ services:
     ports:
       - "5000:5000"
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
       DB_PATH: /var/lib/grocery/database.db
       CLIENT_DIST_DIR: /app/client/dist
-      JWT_SECRET: local-dev-secret-change-me
+      # Dev-only JWT secret — MUST be overridden with a strong value in production.
+      JWT_SECRET: dev-secret-do-not-use-in-production
       ADMIN_EMAIL: admin@grocery.com
-      ADMIN_PASSWORD: Admin@123
+      # ADMIN_PASSWORD intentionally unset: a random password is generated on
+      # first seed and printed to the container logs. Set it explicitly for a
+      # fixed admin credential.
       CLIENT_URL: http://localhost:5000
     volumes:
       - grocery-data:/var/lib/grocery
